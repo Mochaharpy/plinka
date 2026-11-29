@@ -47,7 +47,7 @@ socket.on('addPlayer', (player: Player) => {
         recipient: 'host',
         senderId: player.socketId,
         payload: {
-            player
+            ...player
         }
     }
     sendToGame(packet, 'addPlayer')
@@ -79,7 +79,9 @@ socket.on('receivePacket', (packet: Packet) => {
 
 function sendToGame(packet: Packet, type?: PacketType) {
     if (state.activeGame) {
-        packet.type = type
+        if (type !== undefined) {
+            packet.type = type;
+        }
         gameFrameElement.contentWindow?.postMessage(packet, '*')
     }
 }
@@ -185,13 +187,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 window.addEventListener('message', (messageEvent) => {
     if (messageEvent.source !== gameFrameElement.contentWindow) return;
-    if (messageEvent.data === 'playerList') {
+    const data = messageEvent.data;
+    if (data === 'playerList' || data?.type === 'playerList') {
         const packet: Packet = {
             recipient: 'host',
             payload: state.socketIdToPlayer
-        }
-        sendToGame(packet, 'playerList')
-        return
+        };
+        sendToGame(packet, 'playerList');
+        return;
     }
 
     socket.emit('sendPacket', messageEvent.data);

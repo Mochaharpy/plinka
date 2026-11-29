@@ -1,0 +1,9 @@
+{
+    "$schema": "../manifest.json",
+    "name": "hangman",
+    "description": "hangman game",
+    "entryPoint": {
+        "controller": "controller/index.html",
+        "host": "host/index.html"
+    }
+}

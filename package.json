@@ -14,7 +14,8 @@
 
         "dev:server": "tsx watch src/server/server.ts",
         "dev:client": "tsc -p tsconfig.client.json --watch",
-        "dev": "concurrently \"pnpm dev:server\" \"pnpm dev:client\""
+        "dev": "concurrently \"pnpm dev:server\" \"pnpm dev:client\"",
+        "start": "node dist/server/server.js"
     },
     "keywords": [],
     "author": "",

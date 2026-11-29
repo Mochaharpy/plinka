@@ -94,6 +94,12 @@ io.on('connection', (socket) => {
                 socket.disconnect();
                 return;
             }
+            if (state.activeGame) {
+                socket.emit('setGame', {
+                    gameName: state.activeGame.gameName,
+                    entryPoint: state.activeGame.entryPoint,
+                });
+            }
             socket.data.role = 'host';
             state.hostId = socket.id;
             socket.emit('playerList', state.socketIdToPlayerName);
@@ -118,7 +124,7 @@ io.on('connection', (socket) => {
                 typeof playerName !== 'string'
             ) {
                 socket.emit('invalidUsername', 'YOU TRYING TO CHEAT');
-                return; 
+                return;
             }
 
             socket.data.role = 'player';
@@ -129,9 +135,9 @@ io.on('connection', (socket) => {
             console.log('registered: ', playerName);
             if (state.activeGame) {
                 socket.emit('setGame', {
-                gameName: state.activeGame.gameName,
-                entryPoint: state.activeGame.entryPoint,
-            })
+                    gameName: state.activeGame.gameName,
+                    entryPoint: state.activeGame.entryPoint,
+                });
             }
             if (!state.hostId) return;
             io.to(state.hostId).emit('addPlayer', {

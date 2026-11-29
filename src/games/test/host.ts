@@ -1,6 +1,12 @@
 import { add } from './helper.js';
+import { initPlinka } from '../plinka-sdk.js';
 
-const state: GameState = {
+const plinka = initPlinka('host');
+
+const state: {
+    playerNameToSocketId: Record<string, string>;
+    socketIdToPlayerName: Record<string, string>;
+} = {  
     playerNameToSocketId: {},
     socketIdToPlayerName: {},
 };
@@ -8,56 +14,37 @@ const state: GameState = {
 const playerLeaderboardElement = document.getElementById('player-leaderboard') as HTMLUListElement;
 const playerCardTemplateElement = document.getElementById('player-card-template') as HTMLTemplateElement;
 
-function sendToHost(message: string) {
-        window.top?.postMessage(message, '*')
-}
-
 document.addEventListener('DOMContentLoaded', () => {
-    sendToHost('playerList')
-})
+    plinka.playerList();
+});
 
-window.addEventListener('message', (event) => {
-    const packet: Packet = event.data;
-    switch (event.data.type as PacketType) {
-        case 'addPlayer':
-            if (!packet.senderId) return;
-            addPlayer({
-                playerName: packet.payload.player.playerName,
-                socketId: packet.senderId,
-            });
-            break;
+plinka.onPlayerAdd((player, senderId) => {
+    addPlayer(player);
+});
 
-        case 'removePlayer':
-            if (!packet.senderId) return;
-            removePlayer({
-                playerName: packet.payload.player.playerName,
-                socketId: packet.senderId,
-            });
-            break;
-        case 'playerList':
-            const playerList = packet.payload
-            for (const socketId in playerList) {
-                if (!Object.hasOwn(playerList, socketId)) continue;
+plinka.onPlayerRemove((player, senderId) => {
+    removePlayer(player);
+});
 
-                const playerName = playerList[socketId].playerName;
+plinka.onPlayerList((playerList) => {
+    for (const socketId in playerList) {
+        if (!Object.hasOwn(playerList, socketId)) continue;
 
-                addPlayer({ playerName, socketId });
-            }
-            break;
-        default:
-            break;
+        const playerName = playerList[socketId].playerName;
+        addPlayer({ playerName, socketId });
     }
 });
 
-window.addEventListener('message', (event) => {
-    if (event.data.payload === 'button_clicked') {
-        let playerCard = playerLeaderboardElement.querySelector(`[socketId="${event.data.senderId}"]`) as HTMLLIElement
-        let playerScore = playerCard.querySelector('.score') as HTMLSpanElement;
+plinka.onGamePacket((packet: Packet) => {
+    if (packet.payload.action === 'button_clicked' && packet.senderId) {
+        const playerCard = playerLeaderboardElement.querySelector(`[socketId="${packet.senderId}"]`) as HTMLLIElement;
+        if (!playerCard) return;
+
+        const playerScore = playerCard.querySelector('.score') as HTMLSpanElement;
         let score = Number(playerScore.textContent);
         score = add(score, 1);
 
         playerCard.style.setProperty('--score', score.toString());
-
         playerScore.textContent = score.toString();
     }
 });
@@ -66,7 +53,7 @@ function addPlayer(player: Player) {
     state.playerNameToSocketId[player.playerName] = player.socketId;
     state.socketIdToPlayerName[player.socketId] = player.playerName;
 
-    addPlayerCard(player)
+    addPlayerCard(player);
 }
 
 function removePlayer(player: Player) {
@@ -91,5 +78,5 @@ function addPlayerCard(player: Player) {
 
     playerCard.style.setProperty('--score', '0');
 
-    playerLeaderboardElement.appendChild(playerCard)
+    playerLeaderboardElement.appendChild(playerCard);
 }

@@ -1,9 +1,0 @@
-{
-  "name": "Name of the game",
-  "entryPoint": {
-    "controller": "entrypoint for the controller",
-    "host": "entrypoint for the host"
-  },
-  "description": "A description of what the game is",
-  "icon": "icon url"
-}

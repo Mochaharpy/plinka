@@ -106,5 +106,16 @@ io.on('connection', (socket) => {
 
     socket.on('startGame', async (gameFolder) => {
         if (socket.data.role !== 'host') return;
-    })
+    	// check if the game is valid
+
+	});
+
+	socket.on('endGame', () => {
+		if (socket.data.role !== 'host') return;
+		io.emit('endGame');
+	});
+
+	socket.on('disconnect', (socket) => {
+		io.to(hostSocketId).emit('removePlayer');
+	});
 });
